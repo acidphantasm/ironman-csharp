@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <OutputType>Library</OutputType>
+        <RootNamespace>IronMan.Net</RootNamespace>
+        <LangVersion>latest</LangVersion>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <TarkovDir Condition=" '$(TarkovDir)' == '' ">D:\SPT 4.1\</TarkovDir>
+        <FikaCorePath Condition=" '$(FikaCorePath)' == '' And Exists('$(TarkovDir)BepInEx\plugins\Fika\Fika.Core.dll') ">$(TarkovDir)BepInEx\plugins\Fika\Fika.Core.dll</FikaCorePath>
+        <FikaCorePath Condition=" '$(FikaCorePath)' == '' ">$(MSBuildProjectDirectory)\..\..\Fika-Headless\References\Fika.Core.dll</FikaCorePath>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="Fika.Core" Private="false">
+            <HintPath>$(FikaCorePath)</HintPath>
+        </Reference>
+    </ItemGroup>
+</Project>

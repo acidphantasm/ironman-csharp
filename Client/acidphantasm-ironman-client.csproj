@@ -19,6 +19,8 @@
     <!-- Directories -->
     <PropertyGroup>
         <TarkovDir Condition=" '$(TarkovDir)' == '' ">D:\SPT 4.1\</TarkovDir>
+        <FikaCorePath Condition=" '$(FikaCorePath)' == '' And Exists('$(TarkovDir)BepInEx\plugins\Fika\Fika.Core.dll') ">$(TarkovDir)BepInEx\plugins\Fika\Fika.Core.dll</FikaCorePath>
+        <FikaCorePath Condition=" '$(FikaCorePath)' == '' ">$(MSBuildProjectDirectory)\..\..\Fika-Headless\References\Fika.Core.dll</FikaCorePath>
         <TarkovPluginsSPTDir>$(TarkovDir)BepInEx\plugins\spt\</TarkovPluginsSPTDir>
         <TarkovManagedDir>$(TarkovDir)EscapeFromTarkov_Data\Managed\</TarkovManagedDir>
         <TarkovBepInExCoreDir>$(TarkovDir)BepInEx\core\</TarkovBepInExCoreDir>
@@ -26,6 +28,10 @@
 
     <!-- References -->
     <ItemGroup>
+        <ProjectReference Include="..\Net\acidphantasm-ironman.Net.csproj" />
+        <Reference Include="Fika.Core" Private="false">
+            <HintPath>$(FikaCorePath)</HintPath>
+        </Reference>
         <Reference Include="0Harmony">
             <HintPath>$(TarkovBepInExCoreDir)0Harmony.dll</HintPath>
         </Reference>
@@ -102,18 +108,19 @@
       </None>
     </ItemGroup>
 
-    <Target Name="PostBuild" AfterTargets="Build">
+    <Target Name="PackageIronman" AfterTargets="Build">
         <ItemGroup>
             <OutputDLL Include="$(TargetPath)" />
+            <OutputDLL Include="$(TargetDir)acidphantasm-ironman.Net.dll" />
             <License Include="$(ProjectDir)LICENSE" Condition="Exists('$(ProjectDir)LICENSE')" />
             <ServerComponents Include="$(ProjectDir)../Server/bin/Release/$(AssemblyName)/**/*.*" />
             <WebAssets Include="$(ProjectDir)../Server/bin/Release/$(AssemblyName)/wwwroot/**/*.*" />
         </ItemGroup>
 
         <!-- Copy to Tarkov plugin directory -->
-        <Copy SourceFiles="@(OutputDLL);@(License)" DestinationFolder="$(TarkovDir)BepInEx\plugins\$(AssemblyName)\" />
-        <Copy SourceFiles="@(ServerComponents)" DestinationFolder="$(TarkovDir)SPT_Runtime\user\mods\$(AssemblyName)\%(RecursiveDir)" />
-        <Copy SourceFiles="@(WebAssets)" DestinationFolder="$(TarkovDir)\SPT_Runtime\user\mods\$(AssemblyName)\wwwroot\%(RecursiveDir)" />
+        <Copy SourceFiles="@(OutputDLL);@(License)" Condition="'$(DeployToTarkov)' != 'false'" DestinationFolder="$(TarkovDir)BepInEx\plugins\$(AssemblyName)\" />
+        <Copy SourceFiles="@(ServerComponents)" Condition="'$(DeployToTarkov)' != 'false'" DestinationFolder="$(TarkovDir)SPT_Runtime\user\mods\$(AssemblyName)\%(RecursiveDir)" />
+        <Copy SourceFiles="@(WebAssets)" Condition="'$(DeployToTarkov)' != 'false'" DestinationFolder="$(TarkovDir)\SPT_Runtime\user\mods\$(AssemblyName)\wwwroot\%(RecursiveDir)" />
 
         <!-- Create release ZIP -->
         <RemoveDir Directories="$(ProjectDir)release" />

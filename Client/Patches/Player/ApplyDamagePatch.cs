@@ -18,14 +18,20 @@ internal class ApplyDamagePatch : ModulePatch
     [PatchPrefix]
     public static void Prefix(ActiveHealthController __instance, EBodyPart bodyPart, float damage, DamageInfo damageInfo)
     {
-        if (__instance.Player.IsYourPlayer || damageInfo.DamageType.IsSelfInflicted())
+        if (!CorpseStatus.SyncActive && __instance.Player.IsYourPlayer || damageInfo.DamageType.IsSelfInflicted())
+        {
             return;
+        }
         
         if (damageInfo.Player?.iPlayer?.Profile == null)
+        {
             return;
+        }
 
-        if (ProfileStatus.ProfileType != ProfileType.Ultimate && ProfileStatus.ProfileType != ProfileType.Hardcore)
+        if (!CorpseStatus.SyncActive && ProfileStatus.ProfileType != ProfileType.Ultimate && ProfileStatus.ProfileType != ProfileType.Hardcore)
+        {
             return;
+        }
 
         var actorWhoWasDamaged = __instance.Player.Profile.ProfileId;
         var actorWhoDamaged = damageInfo.Player.iPlayer.Profile.ProfileId;

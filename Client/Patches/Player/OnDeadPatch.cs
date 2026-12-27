@@ -1,9 +1,10 @@
-﻿namespace IronManClient.Patches.Player;
+﻿// ReSharper disable InconsistentNaming
+namespace IronManClient.Patches.Player;
 
 using System.Reflection;
 using Comfort.Common;
 using EFT;
-using EFT.Interactive;
+using EFT.InventoryLogic;
 using HarmonyLib;
 using Models;
 using Utils;
@@ -12,30 +13,45 @@ using ProfileStatus=Utils.ProfileStatus;
 
 internal class OnDeadPatch : ModulePatch
 {
-    private static FieldInfo _playerCorpse;
-
     protected override MethodBase GetTargetMethod()
     {
-        _playerCorpse = AccessTools.Field(typeof(Player), "Corpse");
         return AccessTools.Method(typeof(Player), nameof(Player.OnDead));
     }
 
     [PatchPostfix]
     static void Postfix(Player __instance)
     {
-        if (__instance.IsYourPlayer)
+        if (__instance.Equipment?.Owner is not CorpseItemController owner)
+        {
             return;
+        }
+
+        if (CorpseStatus.SyncActive && __instance.HealthController is EFT.HealthSystem.ActiveHealthController)
+        {
+            CorpseStatus.PublishLootCredit(owner.RootItem.Id, __instance.ProfileId);
+            {
+                return;
+            }
+        }
+
+        if (__instance.IsYourPlayer)
+        {
+            return;
+        }
 
         if (ProfileStatus.ProfileType != ProfileType.Ultimate && ProfileStatus.ProfileType != ProfileType.Hardcore)
+        {
             return;
+        }
         
         var victimId = __instance.Profile.ProfileId;
-        var localPlayerId = Singleton<GameWorld>.Instance.MainPlayer.Profile.ProfileId;
+        var localPlayerId = Singleton<GameWorld>.Instance?.MainPlayer?.ProfileId;
 
-        if (CorpseStatus.CanLoot(victimId, localPlayerId))
+        if (localPlayerId == null || CorpseStatus.CanLoot(victimId, localPlayerId))
+        {
             return;
+        }
         
-        var thisCorpse = (Corpse)_playerCorpse.GetValue(__instance);
-        thisCorpse.IsZombieCorpse = true;
+        CorpseStatus.RestrictCorpse(owner);
     }
 }

@@ -24,5 +24,9 @@
 /Client/.vs
 /Client/bin
 /Client/obj
+/Net/.idea
+/Net/.vs
+/Net/bin
+/Net/obj
 /Client/release
 *Dotsettings.user
